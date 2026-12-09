@@ -5,6 +5,11 @@ const HistorySection = {
     this.mount(el);
     return el;
   },
+  resolveEmoji(t) {
+    if (t.categoryEmoji) return t.categoryEmoji;
+    const found = (CATEGORIES[t.type] || []).find(c => c.id === t.category);
+    return found?.emoji || t.categoryCode || '·';
+  },
   mount(el) {
     const filters = [
       { id: 'all', label: 'Все' },
@@ -20,7 +25,7 @@ const HistorySection = {
     } else {
       content = rows.map(t => `
         <div class="tx-item" data-id="${t.id}">
-          <div class="tx-icon ${t.type}">${t.categoryCode || t.categoryEmoji || '·'}</div>
+          <div class="tx-icon ${t.type}">${this.resolveEmoji(t)}</div>
           <div class="tx-info">
             <div class="tx-cat">${Utils.escapeHtml(t.categoryLabel)}</div>
             <div class="tx-date">${Utils.formatDateTime(t.date)}</div>
