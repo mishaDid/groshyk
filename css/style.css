@@ -51,6 +51,7 @@ html, body {
   -webkit-touch-callout: none;
   overscroll-behavior: none;
   height: 100vh; height: 100dvh;
+  width: 100vw;
   transition: background var(--speed) var(--ease), color var(--speed) var(--ease);
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -65,32 +66,28 @@ img { -webkit-user-drag: none; pointer-events: none; }
   transition-duration: 0s !important;
 }
 
-@media screen and (orientation: landscape) and (max-height: 500px) {
-  #app {
-    position: fixed !important;
-    top: 0 !important; left: 0 !important;
-    right: auto !important; bottom: auto !important;
-    width: 100vh; height: 100vw;
-    transform-origin: top left;
-    transform: translateX(100vw) rotate(90deg);
-  }
-}
-
-/* ★ ГЛАВНОЕ: жёстко на весь экран через inset, а не через height */
+/* ============================================================
+   ★ ГЛАВНОЕ: #app — жёсткий full-screen flex-контейнер
+   Навигация — flex-ребёнок, всегда в самом низу, физически
+   не может «отлететь» или наложиться на контент.
+   ============================================================ */
 #app {
   position: fixed;
-  inset: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--bg);
 }
 
-/* === Header — компактнее сверху === */
+/* === Header === */
 .header {
-  padding: 10px 22px 8px;      /* было 18px 22px 12px */
-  display: flex; align-items: center; gap: 12px;
   flex-shrink: 0;
-  padding-top: max(10px, env(safe-area-inset-top));  /* учитываем «чёлку», но без лишнего */
+  padding: 10px 22px 8px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-mark {
@@ -138,10 +135,12 @@ img { -webkit-user-drag: none; pointer-events: none; }
   letter-spacing: 1px;
 }
 
-/* === Sections === */
+/* === Sections — занимают всё свободное место === */
 .sections {
-  flex: 1; overflow-y: auto; overflow-x: hidden;
-  padding: 8px 22px calc(88px + env(safe-area-inset-bottom));  /* было 130px — теперь точно по высоте нава */
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 22px 20px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -153,12 +152,16 @@ img { -webkit-user-drag: none; pointer-events: none; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* === Nav — опущен вплотную к низу экрана === */
+/* ============================================================
+   ★ NAV — flex-ребёнок #app, физически прижат к низу.
+   Не fixed, не absolute — просто последний во flex-колонке.
+   ============================================================ */
 .nav {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 2px;
-  padding: 8px 12px max(6px, env(safe-area-inset-bottom));  /* было 10px 12px calc(10px + env(...)) */
+  padding: 8px 12px max(6px, env(safe-area-inset-bottom));
   background: rgba(10,11,15,.88);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -168,14 +171,18 @@ img { -webkit-user-drag: none; pointer-events: none; }
 [data-theme="light"] .nav { background: rgba(255,255,255,.92); }
 
 .nav button {
-  background: transparent; border: 0;
+  background: transparent;
+  border: 0;
   color: var(--text-3);
   padding: 8px 2px;
   border-radius: 12px;
   cursor: pointer;
-  display: flex; flex-direction: column;
-  align-items: center; gap: 4px;
-  font-size: 9.5px; font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
   letter-spacing: .5px;
   text-transform: uppercase;
   transition: color .25s var(--ease), transform .15s var(--ease);
@@ -186,7 +193,8 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .nav button:active { transform: scale(.92); }
 .nav button.active { color: var(--gold); }
 .nav button.active::before {
-  content: ''; position: absolute;
+  content: '';
+  position: absolute;
   top: 0; left: 50%; transform: translateX(-50%);
   width: 18px; height: 2px;
   border-radius: 2px;
@@ -227,3 +235,33 @@ img { -webkit-user-drag: none; pointer-events: none; }
 }
 .toast.out { animation: toastOut .3s var(--ease) forwards; }
 @keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(.92); } }
+
+/* ============================================================
+   ★★ БЛОКИРОВКА ПОВОРОТА ★★
+   Ловим все тач-устройства в альбомной ориентации.
+   Программа визуально остаётся портретной — никакой реакции
+   на поворот телефона.
+   ============================================================ */
+@media screen and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  html, body {
+    overflow: hidden;
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+  }
+  #app {
+    /* Меняем размеры на «перевёрнутые»: теперь ширина = высоте экрана */
+    width: 100vh !important;
+    height: 100vw !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform-origin: top left;
+    /* Компенсируем поворот телефона: программа выглядит портретной */
+    transform: translateX(100vw) rotate(90deg);
+    /* Мгновенно, без анимации «доезда» */
+    transition: none !important;
+    animation: none !important;
+  }
+}
