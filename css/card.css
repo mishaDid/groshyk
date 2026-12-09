@@ -1,233 +1,435 @@
-.card-wrap { margin: 8px 0 18px; }
+.card-wrap { margin: 12px 0 20px; perspective: 1200px; }
+
+/* === Базовый каркас карты === */
 .bank-card {
   position: relative;
-  border-radius: 22px;
-  padding: 22px;
-  height: 210px;
+  width: 100%;
+  aspect-ratio: 1.586 / 1;
+  border-radius: 20px;
+  padding: 20px 22px;
+  overflow: hidden;
+  color: #f0f2f6;
+  font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  box-shadow:
+    0 24px 55px rgba(0,0,0,.55),
+    0 8px 20px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.3);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  box-shadow: 0 18px 45px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.15);
-  color: #fff;
-  animation: cardIn .55s var(--ease);
+  transform-style: preserve-3d;
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+  animation: cardFloat .8s var(--ease);
+  cursor: pointer;
 }
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(20px) rotateX(8deg); }
-  to { opacity: 1; transform: translateY(0) rotateX(0); }
+.bank-card:active { transform: scale(.985) rotateX(1.5deg); }
+
+@keyframes cardFloat {
+  from { opacity: 0; transform: translateY(24px) rotateX(12deg) scale(.94); }
+  to { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
 }
 
-.card-shine {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.25), transparent 55%);
+/* === Текстуры поверх фона === */
+.card-noise {
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.4) 100%);
+  mix-blend-mode: overlay;
   pointer-events: none;
-  animation: cardShine 8s ease-in-out infinite;
+  opacity: .7;
 }
-@keyframes cardShine {
-  0%,100% { opacity: .6; transform: translateX(0); }
-  50% { opacity: 1; transform: translateX(20px); }
+.card-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  opacity: .35;
+  mask-image: radial-gradient(circle at 80% 20%, black 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 80% 20%, black 10%, transparent 70%);
+}
+.card-glow {
+  position: absolute;
+  top: -40%; right: -30%;
+  width: 80%; height: 160%;
+  background: radial-gradient(circle, rgba(255,255,255,.15), transparent 60%);
+  pointer-events: none;
+  filter: blur(20px);
+  animation: cardGlow 8s ease-in-out infinite;
+}
+@keyframes cardGlow {
+  0%,100% { transform: translate(0,0) scale(1); opacity: .6; }
+  50% { transform: translate(-30px, 20px) scale(1.15); opacity: 1; }
 }
 
-/* Стили карт */
-.card-gradient { background: linear-gradient(135deg, #4f8cff 0%, #7c5cff 50%, #ff5cae 100%); }
-.card-dark { background: linear-gradient(135deg, #1a1d2b 0%, #2b2f42 100%); }
-.card-gold { background: linear-gradient(135deg, #d4af37 0%, #f5b400 60%, #c47f00 100%); color: #2a1e00; }
-.card-neon { background: linear-gradient(135deg, #00e5ff 0%, #7c5cff 50%, #ff5cae 100%); }
-.card-ocean { background: linear-gradient(135deg, #0a4d68 0%, #087e8b 50%, #12d6df 100%); }
-.card-sunset { background: linear-gradient(135deg, #ff6a00 0%, #ee0979 100%); }
-.card-forest { background: linear-gradient(135deg, #134e4a 0%, #15a86c 100%); }
-.card-midnight { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+/* === Анимированный блик === */
+.card-shine-anim {
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg,
+    transparent 20%,
+    rgba(255,255,255,.14) 45%,
+    rgba(255,255,255,.32) 50%,
+    rgba(255,255,255,.14) 55%,
+    transparent 80%);
+  transform: translateX(-120%) skewX(-15deg);
+  animation: shineSweep 6s ease-in-out infinite;
+  animation-delay: 1.2s;
+  pointer-events: none;
+}
+@keyframes shineSweep {
+  0%, 60% { transform: translateX(-120%) skewX(-15deg); }
+  80% { transform: translateX(120%) skewX(-15deg); }
+  100% { transform: translateX(120%) skewX(-15deg); }
+}
 
+/* === Верхняя строка: бренд + contactless === */
 .card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-  z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative; z-index: 3;
+}
+.card-brand-row { display: flex; align-items: center; gap: 8px; }
+.card-logo {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.25);
+  display: grid; place-items: center;
+  font-family: Georgia, serif;
+  font-size: 14px; font-weight: 600;
+  color: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.06);
+}
+.card-brand-text {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,.92);
+  text-transform: uppercase;
+}
+.card-contactless svg {
+  width: 22px; height: 22px;
+  stroke: rgba(255,255,255,.7);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* === Чип === */
+.card-chip-row {
+  position: relative; z-index: 3;
+  margin-top: 18px;
 }
 .card-chip {
-  width: 38px;
-  height: 28px;
+  width: 44px; height: 34px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #ffd700, #b8860b);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.3);
+  background:
+    linear-gradient(135deg, #e8d190 0%, #c8a961 35%, #8a6f2e 70%, #d4b876 100%);
   position: relative;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.6),
+    inset 0 -1px 2px rgba(0,0,0,.35),
+    0 2px 6px rgba(0,0,0,.4);
+  overflow: hidden;
 }
 .card-chip::before {
   content: '';
   position: absolute;
-  inset: 5px;
-  border-radius: 2px;
+  inset: 4px;
+  border-radius: 3px;
   border: 1px solid rgba(0,0,0,.25);
 }
-.card-brand {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  opacity: .9;
-}
-
-.card-balance {
-  position: relative;
-  z-index: 2;
-}
-.card-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  opacity: .75;
-  margin-bottom: 6px;
-}
-.card-amount {
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -.8px;
-  line-height: 1.1;
-  text-shadow: 0 2px 6px rgba(0,0,0,.2);
-}
-.card-usd {
-  font-size: 12px;
-  opacity: .8;
-  margin-top: 4px;
-  font-weight: 500;
-}
-
-.card-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-  z-index: 2;
-}
-.card-num {
-  font-size: 12px;
-  letter-spacing: 2px;
-  opacity: .85;
-  font-family: 'SF Mono', monospace;
-}
-.card-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.4);
-  box-shadow: 0 4px 12px rgba(0,0,0,.25);
-}
-.card-edit {
-  position: absolute;
-  top: 18px;
-  right: 70px;
-  background: rgba(255,255,255,.2);
-  border: 0;
-  color: #fff;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 15px;
-  display: grid;
-  place-items: center;
-  transition: transform .2s var(--ease), background .2s var(--ease);
-  backdrop-filter: blur(10px);
-  z-index: 3;
-}
-.card-edit:active { transform: scale(.9); }
-
-/* Баннер лимита */
-.limit-banner {
-  padding: 12px 16px;
-  border-radius: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 16px;
-  animation: bannerIn .4s var(--ease);
-}
-.limit-banner.error { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
-.limit-banner.warn { background: rgba(245,180,0,.15); color: #fcd34d; border: 1px solid rgba(245,180,0,.3); }
-.limit-banner.info { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
-[data-theme="light"] .limit-banner.error { color: #b91c1c; background: #fef2f2; }
-[data-theme="light"] .limit-banner.warn { color: #92400e; background: #fef3c7; }
-@keyframes bannerIn {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Кнопки Доход / Расход */
-.action-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.action-btn {
-  padding: 18px;
-  border-radius: 18px;
-  border: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #fff;
-  transition: transform .18s var(--ease), box-shadow .25s var(--ease);
-  position: relative;
-  overflow: hidden;
-}
-.action-btn:active { transform: scale(.96); }
-.action-btn.income {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  box-shadow: 0 8px 24px rgba(34,197,94,.35);
-}
-.action-btn.expense {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  box-shadow: 0 8px 24px rgba(239,68,68,.35);
-}
-.action-btn .ico {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  background: rgba(255,255,255,.25);
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 900;
-}
-.action-btn::after {
+.card-chip::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(255,255,255,.3), transparent 60%);
-  opacity: 0;
-  transition: opacity .4s;
+  top: 0; left: 33%; right: 33%; bottom: 0;
+  border-left: 1px solid rgba(0,0,0,.3);
+  border-right: 1px solid rgba(0,0,0,.3);
+  background:
+    linear-gradient(transparent 33%, rgba(0,0,0,.3) 33%, rgba(0,0,0,.3) 34%, transparent 34%),
+    linear-gradient(transparent 66%, rgba(0,0,0,.3) 66%, rgba(0,0,0,.3) 67%, transparent 67%);
 }
-.action-btn:active::after { opacity: 1; }
 
-/* Быстрая инфа */
+/* === Баланс === */
+.card-balance-block {
+  position: absolute;
+  left: 22px;
+  top: 92px;
+  z-index: 3;
+}
+.balance-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.55);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.balance-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,.3);
+  line-height: 1.15;
+  font-feature-settings: "tnum" 1;
+}
+.balance-usd {
+  font-size: 11px;
+  color: rgba(255,255,255,.6);
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+
+/* === Номер карты === */
+.card-number {
+  position: absolute;
+  left: 22px; bottom: 64px;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Courier New', monospace;
+  letter-spacing: 2.5px;
+  color: rgba(255,255,255,.85);
+  z-index: 3;
+  text-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+/* === Нижняя строка === */
+.card-bottom {
+  position: absolute;
+  left: 22px; right: 22px; bottom: 16px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  z-index: 3;
+  gap: 12px;
+}
+.card-holder, .card-valid { line-height: 1; }
+.holder-label {
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.holder-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,.92);
+  text-transform: uppercase;
+}
+
+/* === Логотип платёжной системы (стилизованный) === */
+.card-network {
+  display: flex; align-items: center;
+  position: relative;
+  width: 40px; height: 22px;
+}
+.card-network span {
+  position: absolute;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  top: 0;
+}
+.card-network span:first-child {
+  left: 0;
+  background: rgba(255,255,255,.85);
+  mix-blend-mode: overlay;
+}
+.card-network span:last-child {
+  right: 0;
+  background: rgba(255,255,255,.6);
+  mix-blend-mode: overlay;
+}
+
+/* === Кнопка редактирования === */
+.card-edit {
+  position: absolute;
+  top: 18px; right: 60px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.9);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 13px;
+  display: grid; place-items: center;
+  transition: transform .2s var(--ease), background .2s var(--ease);
+  backdrop-filter: blur(10px);
+  z-index: 4;
+}
+.card-edit:active { transform: scale(.9); background: rgba(255,255,255,.2); }
+
+/* ============================================
+   СТИЛИ КАРТ (премиум)
+   ============================================ */
+.bank-card[data-style="obsidian"] {
+  background:
+    radial-gradient(ellipse at 85% 15%, #2a2d38 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 85%, #1a1d26 0%, transparent 55%),
+    linear-gradient(135deg, #101218 0%, #0a0b0f 50%, #16181f 100%);
+  border: 1px solid rgba(200,169,97,.18);
+}
+.bank-card[data-style="obsidian"] .card-chip { box-shadow: inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.4), 0 0 20px rgba(200,169,97,.25); }
+
+.bank-card[data-style="platinum"] {
+  background:
+    radial-gradient(ellipse at 20% 10%, #f5f7fa 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 90%, #a8b0bd 0%, transparent 50%),
+    linear-gradient(135deg, #d8dce3 0%, #b8bec7 40%, #8f96a3 100%);
+  color: #1a1d26;
+  border: 1px solid rgba(255,255,255,.5);
+}
+.bank-card[data-style="platinum"] .balance-value,
+.bank-card[data-style="platinum"] .card-brand-text,
+.bank-card[data-style="platinum"] .card-number,
+.bank-card[data-style="platinum"] .holder-name { color: #1a1d26; }
+.bank-card[data-style="platinum"] .balance-label,
+.bank-card[data-style="platinum"] .balance-usd,
+.bank-card[data-style="platinum"] .holder-label { color: rgba(26,29,38,.55); }
+.bank-card[data-style="platinum"] .card-logo { color: #1a1d26; border-color: rgba(26,29,38,.3); background: rgba(26,29,38,.06); }
+.bank-card[data-style="platinum"] .card-contactless svg { stroke: rgba(26,29,38,.6); }
+.bank-card[data-style="platinum"] .card-edit { color: #1a1d26; background: rgba(26,29,38,.12); border-color: rgba(26,29,38,.2); }
+.bank-card[data-style="platinum"] .card-network span { background: rgba(26,29,38,.7); }
+
+.bank-card[data-style="graphite"] {
+  background:
+    radial-gradient(ellipse at 80% 20%, #3d414d 0%, transparent 55%),
+    linear-gradient(135deg, #2a2e38 0%, #1a1d26 50%, #30353f 100%);
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.bank-card[data-style="emerald"] {
+  background:
+    radial-gradient(ellipse at 85% 15%, #0d3b2e 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 85%, #1a5c48 0%, transparent 50%),
+    linear-gradient(135deg, #0a2e24 0%, #051c16 50%, #0d3b2e 100%);
+  border: 1px solid rgba(212,175,55,.2);
+}
+
+.bank-card[data-style="navy"] {
+  background:
+    radial-gradient(ellipse at 20% 10%, #1a2c5c 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 90%, #0a1740 0%, transparent 50%),
+    linear-gradient(135deg, #0f1f4a 0%, #050d24 50%, #182858 100%);
+  border: 1px solid rgba(120,150,255,.15);
+}
+
+.bank-card[data-style="copper"] {
+  background:
+    radial-gradient(ellipse at 80% 20%, #b86a3a 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 85%, #6f3a1f 0%, transparent 50%),
+    linear-gradient(135deg, #8a4a24 0%, #4a2712 50%, #a05830 100%);
+  border: 1px solid rgba(220,150,100,.2);
+}
+
+.bank-card[data-style="titanium"] {
+  background:
+    radial-gradient(ellipse at 30% 10%, #4a4d55 0%, transparent 50%),
+    linear-gradient(135deg, #3a3d45 0%, #22252d 50%, #454851 100%);
+  border: 1px solid rgba(200,200,220,.12);
+}
+
+.bank-card[data-style="midnight"] {
+  background:
+    radial-gradient(ellipse at 70% 20%, #3a2c5c 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, #2a1a4a 0%, transparent 50%),
+    linear-gradient(135deg, #150b2a 0%, #0a0518 50%, #221038 100%);
+  border: 1px solid rgba(150,120,255,.18);
+}
+
+/* === Кнопки Доход/Расход === */
+.action-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 18px;
+}
+.action-btn {
+  padding: 16px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  transition: transform .18s var(--ease), box-shadow .25s var(--ease), background .2s;
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--text);
+}
+.action-btn .ico {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.action-btn.income .ico { background: var(--green-dim); color: var(--green); }
+.action-btn.expense .ico { background: var(--red-dim); color: var(--red); }
+.action-btn:active { transform: scale(.96); background: var(--card-2); }
+.action-btn.income { border-color: rgba(74,222,128,.2); }
+.action-btn.expense { border-color: rgba(239,68,68,.2); }
+
+/* === Быстрая инфа === */
 .quick-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 .qi-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
 }
+.qi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  filter: blur(24px);
+  opacity: .25;
+}
+.qi-card:has(.qi-value.green)::before { background: var(--green); }
+.qi-card:has(.qi-value.red)::before { background: var(--red); }
 .qi-label {
-  font-size: 11px;
-  color: var(--text-2);
+  font-size: 10px;
+  color: var(--text-3);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   margin-bottom: 6px;
-  font-weight: 600;
+  font-weight: 700;
+  position: relative;
 }
 .qi-value {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
-  letter-spacing: -.4px;
+  letter-spacing: -.3px;
+  position: relative;
+  font-feature-settings: "tnum" 1;
 }
 .qi-value.green { color: var(--green); }
 .qi-value.red { color: var(--red); }
+
+/* === Баннер лимита === */
+.limit-banner {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  animation: bannerIn .4s var(--ease);
+  letter-spacing: .2px;
+}
+.limit-banner.error { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,.25); }
+.limit-banner.warn { background: var(--gold-dim); color: var(--gold-2); border: 1px solid rgba(200,169,97,.3); }
+.limit-banner.info { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
+@keyframes bannerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
