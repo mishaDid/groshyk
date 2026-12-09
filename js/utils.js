@@ -37,20 +37,20 @@ const Utils = {
   }
 };
 
-// Категории с короткими кодами (как в финтех-приложениях)
+// Категории — с эмодзи + коротким кодом для совместимости
 const CATEGORIES = {
   income: [
-    { id: 'salary', label: 'Зарплата', code: 'ЗП' },
-    { id: 'payout', label: 'Выплата', code: 'ВП' },
-    { id: 'atm', label: 'Банкомат', code: 'БК' },
-    { id: 'transfer', label: 'Пересылка', code: 'ПР' },
-    { id: 'other-in', label: 'Другое', code: 'ДР' }
+    { id: 'salary',     label: 'Зарплата',   code: 'ЗП', emoji: '💼' },
+    { id: 'payout',     label: 'Выплата',    code: 'ВП', emoji: '💰' },
+    { id: 'atm',        label: 'Банкомат',   code: 'БК', emoji: '🏧' },
+    { id: 'transfer',   label: 'Пересылка',  code: 'ПР', emoji: '📨' },
+    { id: 'other-in',   label: 'Другое',     code: 'ДР', emoji: '✨' }
   ],
   expense: [
-    { id: 'shop', label: 'Магазин', code: 'МГ' },
-    { id: 'transfer-out', label: 'Пересылка', code: 'ПР' },
-    { id: 'withdraw', label: 'Снятие', code: 'СН' },
-    { id: 'internet', label: 'Интернет', code: 'ИН' },
-    { id: 'other-out', label: 'Другое', code: 'ДР' }
+    { id: 'shop',         label: 'Магазин',    code: 'МГ', emoji: '🛒' },
+    { id: 'transfer-out', label: 'Пересылка',  code: 'ПР', emoji: '📨' },
+    { id: 'withdraw',     label: 'Снятие',     code: 'СН', emoji: '🏧' },
+    { id: 'internet',     label: 'Интернет',   code: 'ИН', emoji: '🌐' },
+    { id: 'other-out',    label: 'Другое',     code: 'ДР', emoji: '✨' }
   ]
 };
