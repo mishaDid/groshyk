@@ -1,0 +1,13 @@
+{
+  "name": "Грошик",
+  "short_name": "Грошик",
+  "description": "Удобный контроль финансов",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "assets/avatar.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
