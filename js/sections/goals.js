@@ -16,7 +16,8 @@ const GoalsSection = {
   renderList(container) {
     const goals = Storage.state.goals;
     if (!goals.length) {
-      container.innerHTML = `<div class="empty-state"><div class="big">🎯</div>Пока нет целей.<br>Нажмите «Поставить цель», чтобы начать!</div>`;
+    // В renderList замените empty-state:
+container.innerHTML = `<div class="empty-state"><div class="big">◎</div>Пока нет целей.<br>Нажмите «Поставить цель», чтобы начать.</div>`;
       return;
     }
     container.innerHTML = goals.map(g => {
