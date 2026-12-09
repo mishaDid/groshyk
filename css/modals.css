@@ -109,10 +109,10 @@
   background: var(--card);
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  padding: 12px 6px 10px;
+  padding: 10px 6px 9px;
   cursor: pointer;
   display: flex; flex-direction: column;
-  align-items: center; gap: 6px;
+  align-items: center; gap: 5px;
   color: var(--text);
   transition: border-color .2s, background .2s, transform .15s;
   font-weight: 600;
@@ -122,22 +122,22 @@
   border-color: var(--gold);
   background: var(--gold-dim);
 }
-.cat-code {
-  width: 32px; height: 32px;
-  border-radius: 9px;
+
+/* ★ Стикер-эмодзи */
+.cat-emoji {
+  width: 38px; height: 38px;
+  border-radius: 10px;
   background: var(--card-2);
   border: 1px solid var(--border);
   display: grid; place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .5px;
-  color: var(--text-2);
-  transition: all .2s;
+  font-size: 22px;
+  line-height: 1;
+  transition: background .2s, border-color .2s, transform .2s;
 }
-.cat-btn.active .cat-code {
-  background: var(--gold);
-  color: #0a0b0f;
+.cat-btn.active .cat-emoji {
+  background: var(--gold-dim);
   border-color: var(--gold);
+  transform: scale(1.05);
 }
 .cat-label {
   font-size: 10px;
