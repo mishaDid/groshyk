@@ -67,9 +67,10 @@ img { -webkit-user-drag: none; pointer-events: none; }
 }
 
 /* ============================================================
-   ★ ГЛАВНОЕ: #app — жёсткий full-screen flex-контейнер
-   Навигация — flex-ребёнок, всегда в самом низу, физически
-   не может «отлететь» или наложиться на контент.
+   #app — каркас на весь экран.
+   Внутри: header (сверху) → sections (растягивается) →
+   nav (жёстко внизу через position: fixed).
+   Никакого transform при повороте нет.
    ============================================================ */
 #app {
   position: fixed;
@@ -135,12 +136,15 @@ img { -webkit-user-drag: none; pointer-events: none; }
   letter-spacing: 1px;
 }
 
-/* === Sections — занимают всё свободное место === */
+/* === Sections ===
+   Отступ снизу = высота навигации + safe-area, чтобы контент
+   не прятался под фиксированной панелью.
+   -------------------------------------------------------- */
 .sections {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 8px 22px 20px;
+  padding: 8px 22px calc(88px + env(safe-area-inset-bottom));
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -153,11 +157,13 @@ img { -webkit-user-drag: none; pointer-events: none; }
 }
 
 /* ============================================================
-   ★ NAV — flex-ребёнок #app, физически прижат к низу.
-   Не fixed, не absolute — просто последний во flex-колонке.
+   ★ НИЖНЯЯ ПАНЕЛЬ — position: fixed, приклеена к низу экрана.
    ============================================================ */
 .nav {
-  flex-shrink: 0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
@@ -167,6 +173,8 @@ img { -webkit-user-drag: none; pointer-events: none; }
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   border-top: 1px solid var(--border);
   z-index: 100;
+  transform: translateZ(0);
+  will-change: transform;
 }
 [data-theme="light"] .nav { background: rgba(255,255,255,.92); }
 
@@ -235,33 +243,3 @@ img { -webkit-user-drag: none; pointer-events: none; }
 }
 .toast.out { animation: toastOut .3s var(--ease) forwards; }
 @keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(.92); } }
-
-/* ============================================================
-   ★★ БЛОКИРОВКА ПОВОРОТА ★★
-   Ловим все тач-устройства в альбомной ориентации.
-   Программа визуально остаётся портретной — никакой реакции
-   на поворот телефона.
-   ============================================================ */
-@media screen and (orientation: landscape) and (hover: none) and (pointer: coarse) {
-  html, body {
-    overflow: hidden;
-    position: fixed;
-    width: 100vw;
-    height: 100vh;
-  }
-  #app {
-    /* Меняем размеры на «перевёрнутые»: теперь ширина = высоте экрана */
-    width: 100vh !important;
-    height: 100vw !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform-origin: top left;
-    /* Компенсируем поворот телефона: программа выглядит портретной */
-    transform: translateX(100vw) rotate(90deg);
-    /* Мгновенно, без анимации «доезда» */
-    transition: none !important;
-    animation: none !important;
-  }
-}
