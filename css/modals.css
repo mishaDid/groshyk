@@ -1,0 +1,180 @@
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+  pointer-events: auto;
+}
+.modal-overlay.open { opacity: 1; }
+.modal {
+  background: var(--bg-2);
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 8px 0 calc(24px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform .4s var(--ease);
+  box-shadow: 0 -20px 60px rgba(0,0,0,.4);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-inner { padding: 8px 22px 20px; }
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 16px;
+}
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+}
+.close-btn {
+  background: var(--card-2);
+  border: 0;
+  color: var(--text-2);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transition: background .2s, color .2s;
+}
+.close-btn:active { background: var(--border); }
+
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+
+.amount-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  transition: border-color .25s var(--ease);
+}
+.amount-input-wrap.income { border-color: rgba(34,197,94,.4); }
+.amount-input-wrap.expense { border-color: rgba(239,68,68,.4); }
+.amount-input-wrap:focus-within.income { border-color: #22c55e; }
+.amount-input-wrap:focus-within.expense { border-color: #ef4444; }
+.amount-input-wrap .cur {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+.amount-input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  min-width: 0;
+}
+.amount-input::placeholder { color: var(--text-2); opacity: .5; }
+.amount-input.shake { animation: shake .4s; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.cats-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-2);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.cats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.cat-btn {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  transition: border-color .2s, background .2s, transform .15s;
+  font-weight: 600;
+}
+.cat-btn:active { transform: scale(.95); }
+.cat-btn.active { border-color: var(--accent); background: rgba(79,140,255,.12); }
+.cat-emoji { font-size: 20px; }
+.cat-label { font-size: 11px; }
+
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  transition: transform .15s, box-shadow .25s;
+}
+.submit-btn:active { transform: scale(.97); }
+.submit-btn.green { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 24px rgba(34,197,94,.35); }
+.submit-btn.red { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 8px 24px rgba(239,68,68,.35); }
+.submit-btn.blue { background: linear-gradient(135deg, #4f8cff, #3b6fd9); box-shadow: 0 8px 24px rgba(79,140,255,.35); }
+
+.form-row { margin-bottom: 14px; }
+.form-row label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.form-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--accent); }
