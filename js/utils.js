@@ -37,19 +37,20 @@ const Utils = {
   }
 };
 
+// Категории с короткими кодами (как в финтех-приложениях)
 const CATEGORIES = {
   income: [
-    { id: 'salary', label: 'Зарплата', emoji: '💼' },
-    { id: 'payout', label: 'Выплата', emoji: '💰' },
-    { id: 'atm', label: 'Банкомат', emoji: '🏧' },
-    { id: 'transfer', label: 'Пересылка', emoji: '📨' },
-    { id: 'other-in', label: 'Другое', emoji: '✨' }
+    { id: 'salary', label: 'Зарплата', code: 'ЗП' },
+    { id: 'payout', label: 'Выплата', code: 'ВП' },
+    { id: 'atm', label: 'Банкомат', code: 'БК' },
+    { id: 'transfer', label: 'Пересылка', code: 'ПР' },
+    { id: 'other-in', label: 'Другое', code: 'ДР' }
   ],
   expense: [
-    { id: 'shop', label: 'Магазин', emoji: '🛒' },
-    { id: 'transfer-out', label: 'Пересылка', emoji: '📨' },
-    { id: 'withdraw', label: 'Снятие', emoji: '🏧' },
-    { id: 'internet', label: 'Интернет', emoji: '🌐' },
-    { id: 'other-out', label: 'Другое', emoji: '✨' }
+    { id: 'shop', label: 'Магазин', code: 'МГ' },
+    { id: 'transfer-out', label: 'Пересылка', code: 'ПР' },
+    { id: 'withdraw', label: 'Снятие', code: 'СН' },
+    { id: 'internet', label: 'Интернет', code: 'ИН' },
+    { id: 'other-out', label: 'Другое', code: 'ДР' }
   ]
 };
