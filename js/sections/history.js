@@ -16,17 +16,17 @@ const HistorySection = {
 
     let content = '';
     if (!rows.length) {
-      content = `<div class="empty-state"><div class="big">📜</div>История пуста.<br>Добавьте первую операцию!</div>`;
+      content = `<div class="empty-state"><div class="big">◌</div>История пуста.<br>Добавьте первую операцию.</div>`;
     } else {
       content = rows.map(t => `
         <div class="tx-item" data-id="${t.id}">
-          <div class="tx-icon ${t.type}">${t.categoryEmoji}</div>
+          <div class="tx-icon ${t.type}">${t.categoryCode || t.categoryEmoji || '·'}</div>
           <div class="tx-info">
             <div class="tx-cat">${Utils.escapeHtml(t.categoryLabel)}</div>
             <div class="tx-date">${Utils.formatDateTime(t.date)}</div>
           </div>
           <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${Utils.fmt(t.amount)}</div>
-          <button class="tx-del" data-del="${t.id}">🗑</button>
+          <button class="tx-del" data-del="${t.id}">✕</button>
         </div>
       `).join('');
     }
